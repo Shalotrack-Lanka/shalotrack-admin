@@ -11,7 +11,7 @@
         "test:browser": "playwright test"
     },
     "devDependencies": {
-        "@playwright/test": "^1.63.0",
+        "@playwright/test": "^1.65.1",
         "@tailwindcss/forms": "^0.5.2",
         "@tailwindcss/vite": "^4.3.5",
         "alpinejs": "^3.17.5",
@@ -25,7 +25,7 @@
     },
     "dependencies": {
         "@alpinejs/collapse": "3.17.5",
-        "chart.js": "4.6.1",
+        "chart.js": "4.6.2",
         "country-state-city": "^3.2.1"
     }
 }
