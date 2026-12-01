@@ -21,7 +21,15 @@ final class BankSlips
 
     public static function store(UploadedFile $file): string
     {
-        return (string) $file->store(self::FOLDER, self::PRIVATE_DISK);
+        $path = $file->store(self::FOLDER, self::PRIVATE_DISK);
+
+        // The disks are configured not to throw, so a failed write (full disk, storage unreachable) comes back as
+        // false. Never let that become an empty path saved against a payment: stop with an error instead.
+        if (! is_string($path) || $path === '') {
+            throw new \RuntimeException('The bank slip could not be stored. Nothing was saved.');
+        }
+
+        return $path;
     }
 
     /** The disk that holds this slip (private first, then the old public one), or null when the file is gone. */
