@@ -42,25 +42,34 @@ return [
 
         // Payment documents (bank slips). Never reachable by URL: they are streamed only by
         // CustomerDeviceManagementController::bankSlip() after a role check and an audit entry.
-        // Stored paths stay "bank_slips/<file>", so the root is the PARENT folder. Point BANK_SLIPS_ROOT
-        // at a persistent volume if the server keeps files outside storage/app/private.
-        'private_slips' => [
-            'driver' => 'local',
-            'root' => env('BANK_SLIPS_ROOT', storage_path('app/private')),
-            'serve' => false,
-            'visibility' => 'private',
-            'throw' => false,
-            'report' => false,
-        ],
-
-        'public' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
-            'visibility' => 'public',
-            'throw' => false,
-            'report' => false,
-        ],
+        // Stored paths stay "bank_slips/<file>", so the folder is always the "bank_slips/" prefix.
+        //
+        // BANK_SLIPS_DRIVER=supabase (production): a PRIVATE Supabase Storage bucket over its S3 API, so slips survive
+        // container refreshes and instance replacement. Uses the SUPABASE_STORAGE_* settings (key and secret come
+        // from SSM, never from the repo).
+        // Anything else (local development, tests): a folder on disk. BANK_SLIPS_ROOT points it at a persistent
+        // volume if the server keeps files outside storage/app/private.
+        'private_slips' => env('BANK_SLIPS_DRIVER', 'local') === 'supabase'
+            ? [
+                'driver' => 's3',
+                'key' => env('SUPABASE_STORAGE_KEY'),
+                'secret' => env('SUPABASE_STORAGE_SECRET'),
+                'region' => env('SUPABASE_STORAGE_REGION', 'ap-southeast-1'),
+                'bucket' => env('SUPABASE_STORAGE_BUCKET'),
+                'endpoint' => env('SUPABASE_STORAGE_ENDPOINT'),
+                'use_path_style_endpoint' => true,
+                'visibility' => 'private',
+                'throw' => false,
+                'report' => false,
+            ]
+            : [
+                'driver' => 'local',
+                'root' => env('BANK_SLIPS_ROOT', storage_path('app/private')),
+                'serve' => false,
+                'visibility' => 'private',
+                'throw' => false,
+                'report' => false,
+            ],
 
         's3' => [
             'driver' => 's3',

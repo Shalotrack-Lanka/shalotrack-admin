@@ -35,6 +35,19 @@ class BankSlipPrivacyTest extends TestCase
         Storage::disk('public')->assertMissing($path);
     }
 
+    public function test_a_failed_write_stops_with_an_error_instead_of_saving_an_empty_path(): void
+    {
+        // The disks are configured not to throw, so a failed write (full disk, storage unreachable) returns false.
+        $broken = \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        $broken->shouldReceive('putFileAs')->andReturn(false);
+        Storage::set('private_slips', $broken);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('could not be stored');
+
+        BankSlips::store(UploadedFile::fake()->image('slip.jpg'));
+    }
+
     public function test_the_slip_is_found_on_the_private_disk_first_then_on_the_old_public_disk(): void
     {
         Storage::disk('public')->put('bank_slips/old.pdf', 'OLD');
